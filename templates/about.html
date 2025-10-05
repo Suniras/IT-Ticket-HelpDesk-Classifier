@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - IT Helpdesk Ticket Classifier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .nav-links {
+            margin-top: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .card p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .tech-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .categories-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .category-item {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #764ba2;
+        }
+
+        .category-item strong {
+            color: #333;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s;
+            margin-top: 20px;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .feature-grid,
+            .stats-grid,
+            .categories-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>About This Project</h1>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Project Overview</h2>
+            <p>
+                This IT Helpdesk Ticket Classifier is an AI-powered application that automatically categorizes 
+                support tickets into predefined categories. It uses advanced Natural Language Processing (NLP) 
+                and Machine Learning techniques to understand ticket descriptions and assign them to the most 
+                appropriate category.
+            </p>
+
+            <h3>How It Works</h3>
+            <p>
+                The system uses <strong>{{ model_name }}</strong> to analyze ticket text. When you submit a ticket 
+                description, the application:
+            </p>
+            <ol style="margin-left: 20px; line-height: 2;">
+                <li>Preprocesses the text (tokenization, stemming, stopword removal)</li>
+                <li>Converts text into numerical vectors using Word2Vec embeddings</li>
+                <li>Feeds the vectors into a trained classifier</li>
+                <li>Returns the predicted category with confidence score</li>
+            </ol>
+
+            <h3>Key Features</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>Fast Classification</h4>
+                    <p>Get instant categorization results in milliseconds</p>
+                </div>
+                <div class="feature-card">
+                    <h4>High Accuracy</h4>
+                    <p>Trained on thousands of real helpdesk tickets</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Confidence Scores</h4>
+                    <p>See how confident the model is in its predictions</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Multiple Categories</h4>
+                    <p>Supports 8 different ticket categories</p>
+                </div>
+            </div>
+
+            <h3>Supported Categories</h3>
+            <div class="categories-list">
+                <div class="category-item"><strong>Access</strong> - Login issues, permissions</div>
+                <div class="category-item"><strong>Administrative Rights</strong> - Admin access requests</div>
+                <div class="category-item"><strong>Hardware</strong> - Physical equipment issues</div>
+                <div class="category-item"><strong>HR Support</strong> - Employee-related requests</div>
+                <div class="category-item"><strong>Internal Project</strong> - Project-specific tasks</div>
+                <div class="category-item"><strong>Miscellaneous</strong> - General inquiries</div>
+                <div class="category-item"><strong>Purchase</strong> - Purchase orders and approvals</div>
+                <div class="category-item"><strong>Storage</strong> - Disk space and storage issues</div>
+            </div>
+
+            <h3>Technology Stack</h3>
+            <div class="tech-stack">
+                <span class="tech-badge">Python</span>
+                <span class="tech-badge">Flask</span>
+                <span class="tech-badge">Scikit-learn</span>
+                <span class="tech-badge">Gensim Word2Vec</span>
+                <span class="tech-badge">NLTK</span>
+                <span class="tech-badge">HTML/CSS/JavaScript</span>
+            </div>
+
+            <h3>Model Performance</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">47K+</div>
+                    <div class="stat-label">Training Tickets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">86%+</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">&lt;1s</div>
+                    <div class="stat-label">Response Time</div>
+                </div>
+            </div>
+
+            <h3>Use Cases</h3>
+            <p>
+                This system can be integrated into IT helpdesk workflows to:
+            </p>
+            <ul style="margin-left: 20px; line-height: 2;">
+                <li>Automatically route tickets to the right teams</li>
+                <li>Prioritize urgent hardware or access issues</li>
+                <li>Improve response times by pre-categorizing tickets</li>
+                <li>Reduce manual ticket triage workload</li>
+                <li>Provide analytics on ticket categories and trends</li>
+            </ul>
+
+            <a href="/" class="back-button">← Back to Classifier</a>
+        </div>
+
+        <div class="footer">
+            <p>© 2025 IT Helpdesk Ticket Classifier | Built with Flask & Machine Learning</p>
+        </div>
+    </div>
+</body>
+</html>

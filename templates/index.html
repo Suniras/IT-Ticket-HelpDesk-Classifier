@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Helpdesk Ticket Classifier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .model-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .result-icon.success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .result-icon.error {
+            background: #f44336;
+            color: white;
+        }
+
+        .result-content h3 {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+
+        .result-category {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .confidence-bar {
+            margin: 20px 0;
+        }
+
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .top-predictions {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .top-predictions h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .prediction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .prediction-name {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .prediction-confidence {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .error-message {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .examples {
+            margin-top: 20px;
+        }
+
+        .examples h4 {
+            color: #555;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .example-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .example-chip {
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .example-chip:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        .nav-links {
+            margin-top: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎫 IT Helpdesk Ticket Classifier</h1>
+            <p>Automated ticket categorization using AI</p>
+            <div class="model-badge">Powered by {{ model_name }}</div>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="input-section">
+                <h2>Classify Your Ticket</h2>
+                
+                <div class="form-group">
+                    <label for="ticketText">Enter ticket description:</label>
+                    <textarea 
+                        id="ticketText" 
+                        rows="6" 
+                        placeholder="Example: My laptop screen is broken and needs replacement. The display shows strange lines and colors..."
+                    ></textarea>
+                </div>
+
+                <div class="examples">
+                    <h4>Quick Examples (click to try):</h4>
+                    <div class="example-chips">
+                        <span class="example-chip" onclick="setExample('My laptop screen is broken and needs replacement')">Hardware Issue</span>
+                        <span class="example-chip" onclick="setExample('Cannot access the shared drive, getting permission denied error')">Access Problem</span>
+                        <span class="example-chip" onclick="setExample('Need to reset my password for email account')">Password Reset</span>
+                        <span class="example-chip" onclick="setExample('Request approval for software purchase order')">Purchase Request</span>
+                        <span class="example-chip" onclick="setExample('Server disk space is running low, need additional storage')">Storage Issue</span>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="classifyTicket()">
+                        🔍 Classify Ticket
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearForm()">
+                        🔄 Clear
+                    </button>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing ticket...</p>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-header">
+                    <div class="result-icon success" id="resultIcon">✓</div>
+                    <div class="result-content">
+                        <h3>Classification Result</h3>
+                        <div class="result-category" id="resultCategory"></div>
+                    </div>
+                </div>
+
+                <div class="confidence-bar" id="confidenceBar">
+                    <div class="confidence-label">
+                        <span>Confidence Level</span>
+                        <span id="confidenceValue"></span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div class="top-predictions" id="topPredictions">
+                    <h4>All Predictions:</h4>
+                    <div id="predictionsList"></div>
+                </div>
+            </div>
+
+            <div class="error-message" id="errorMessage" style="display: none;"></div>
+        </div>
+
+        <div class="footer">
+            <p>© 2025 IT Helpdesk Ticket Classifier | Built with Flask & Machine Learning</p>
+        </div>
+    </div>
+
+    <script>
+        function setExample(text) {
+            document.getElementById('ticketText').value = text;
+        }
+
+        function clearForm() {
+            document.getElementById('ticketText').value = '';
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        async function classifyTicket() {
+            const ticketText = document.getElementById('ticketText').value.trim();
+            
+            if (!ticketText) {
+                showError('Please enter a ticket description');
+                return;
+            }
+
+            // Hide previous results
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ ticket_text: ticketText })
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+
+                if (data.success) {
+                    displayResult(data.prediction, data.top_predictions);
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                document.getElementById('loading').classList.remove('show');
+                showError('Error connecting to server: ' + error.message);
+            }
+        }
+
+        function displayResult(prediction, topPredictions) {
+            document.getElementById('resultCategory').textContent = prediction.category;
+            
+            if (prediction.confidence !== null) {
+                document.getElementById('confidenceValue').textContent = 
+                    prediction.confidence.toFixed(1) + '%';
+                document.getElementById('progressFill').style.width = prediction.confidence + '%';
+                document.getElementById('progressFill').textContent = 
+                    prediction.confidence.toFixed(1) + '%';
+                document.getElementById('confidenceBar').style.display = 'block';
+            } else {
+                document.getElementById('confidenceBar').style.display = 'none';
+            }
+
+            // Display top predictions
+            if (topPredictions && topPredictions.length > 0) {
+                const predictionsList = document.getElementById('predictionsList');
+                predictionsList.innerHTML = '';
+                
+                topPredictions.forEach((pred, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'prediction-item';
+                    item.innerHTML = `
+                        <span class="prediction-name">${index + 1}. ${pred.category}</span>
+                        <span class="prediction-confidence">${pred.confidence ? pred.confidence.toFixed(1) + '%' : 'N/A'}</span>
+                    `;
+                    predictionsList.appendChild(item);
+                });
+                
+                document.getElementById('topPredictions').style.display = 'block';
+            } else {
+                document.getElementById('topPredictions').style.display = 'none';
+            }
+
+            document.getElementById('resultSection').classList.add('show');
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        // Allow Enter key to submit (with Shift+Enter for new line)
+        document.getElementById('ticketText').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                classifyTicket();
+            }
+        });
+    </script>
+</body>
+</html>
